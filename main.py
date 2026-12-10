@@ -28,6 +28,12 @@ def main() -> None:
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(text)
+    # Read back and verify the write round-tripped exactly: a partial or
+    # truncated write must fail loudly instead of submitting a broken entry.
+    with open("/output/entry.txt", encoding="utf-8") as f:
+        written = f.read()
+    if written != text:
+        raise SystemExit("round-trip check failed: /output/entry.txt differs from entry text")
     print(f"wrote {len(text)} characters to /output/entry.txt")
 
 
